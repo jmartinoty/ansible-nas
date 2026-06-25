@@ -1,0 +1,9 @@
+# secrets / env-specific
+host_vars/*.yml
+!host_vars/*.yml.example
+group_vars/*/vault.yml
+*.env
+.env
+vault-password.txt
+*.retry
+.DS_Store

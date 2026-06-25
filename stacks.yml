@@ -1,0 +1,59 @@
+---
+# stacks.yml — ordered start/stop of the NAS Docker stacks
+#
+# Usage:
+#   ansible-playbook stacks.yml -e action=up      # start all stacks
+#   ansible-playbook stacks.yml -e action=down    # stop all stacks
+#   ansible-playbook stacks.yml                    # defaults to 'up'
+#
+# 'down' walks the list in REVERSE order automatically.
+
+- name: Manage the NAS Docker stacks
+  hosts: nas
+  gather_facts: false
+
+  vars:
+    # List order = STARTUP order (network-facing services first).
+    # One entry per compose file; a directory holding several compose
+    # files gets several entries.
+    stacks:
+      - name: adguard
+        project_src: /Volume1/AppData/AdGuardDNS
+        files: [docker-compose.yml]          # <-- set your actual filename
+
+      - name: npm
+        project_src: /Volume1/AppData/nginx-proxy-manager
+        files: [docker-compose.yml]          # <--
+
+      - name: torrent
+        project_src: /Volume1/AppData/torrent-stack
+        files: [docker-compose.yml]          # <-- gluetun + qbittorrent
+
+      - name: servarr
+        project_src: /Volume1/AppData/stack
+        files: [servarr-compose.yml]         # <-- add immich/homepage/etc. as separate entries
+
+      - name: jellyfin
+        project_src: /Volume1/AppData/jellyfin
+        files: [docker-compose.yml]          # <--
+
+  tasks:
+    - name: Start stacks in defined order
+      community.docker.docker_compose_v2:
+        project_src: "{{ item.project_src }}"
+        files: "{{ item.files }}"
+        state: present
+      loop: "{{ stacks }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: (action | default('up')) == 'up'
+
+    - name: Stop stacks in reverse order
+      community.docker.docker_compose_v2:
+        project_src: "{{ item.project_src }}"
+        files: "{{ item.files }}"
+        state: absent
+      loop: "{{ stacks | reverse | list }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: (action | default('up')) == 'down'
