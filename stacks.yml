@@ -29,6 +29,12 @@
         project_src: /Volume1/AppData/stack
       - name: jellyfin
         project_src: /Volume1/AppData/jellyfin
+      - name: homepage
+        project_src: /Volume1/AppData/homepage
+      - name: tailscale
+        project_src: /Volume1/AppData/tailscale
+      - name: filebrowser
+        project_src: /Volume1/AppData/filebrowser
 
   tasks:
     - name: Start stacks in defined order
