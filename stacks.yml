@@ -26,7 +26,7 @@
       - name: torrent
         project_src: /Volume1/AppData/torrent-stack
       - name: servarr
-        project_src: /Volume1/AppData/stack
+        project_src: /Volume1/AppData/servarr
       - name: jellyfin
         project_src: /Volume1/AppData/jellyfin
       - name: homepage
